@@ -41,7 +41,7 @@ async function AccountMenu() {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/80 text-foreground backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-30 bg-gradient-to-b from-black/90 via-black/50 to-transparent text-foreground">
       <div className="relative mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 px-3 sm:gap-x-3 sm:px-4 lg:flex-nowrap lg:gap-x-4">
         <div className="flex h-14 items-center gap-1 sm:gap-2">
           <MobileNav>

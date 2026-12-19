@@ -5,105 +5,84 @@ import Image from "next/image"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight, Play, Star } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import type { Movie } from "@/data/movies"
+import { slugify } from "@/lib/slugify"
 
 type MediaRowProps = {
   title: string
-  eyebrow: string
+  eyebrow?: string
   movies: Movie[]
 }
 
-export function MediaRow({ title, eyebrow, movies }: MediaRowProps) {
+export function MediaRow({ title, movies }: MediaRowProps) {
   const rowRef = React.useRef<HTMLDivElement>(null)
 
-  const scrollRow = (direction: "left" | "right") => {
-    rowRef.current?.scrollBy({
-      left: direction === "left" ? -520 : 520,
-      behavior: "smooth",
-    })
-  }
-
-  const slugify = (value: string) =>
-    value
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "")
+  const scrollRow = (direction: 1 | -1) =>
+    rowRef.current?.scrollBy({ left: direction * 640, behavior: "smooth" })
 
   return (
-    <section className="border-t border-border pt-6">
-      <div className="mb-3 flex items-end justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
-            {eyebrow}
-          </p>
-          <h2 className="mt-1 text-lg font-semibold">{title}</h2>
-        </div>
-        <div className="flex items-center gap-1">
-          <Button
-            aria-label={`Scroll ${title} left`}
-            className="hidden size-8 rounded-full lg:inline-flex"
-            onClick={() => scrollRow("left")}
-            size="icon"
-            variant="outline"
-          >
-            <ChevronLeft aria-hidden="true" />
-          </Button>
-          <Button
-            aria-label={`Scroll ${title} right`}
-            className="hidden size-8 rounded-full lg:inline-flex"
-            onClick={() => scrollRow("right")}
-            size="icon"
-            variant="outline"
-          >
-            <ChevronRight aria-hidden="true" />
-          </Button>
-          <Button
-            className="h-8 rounded-full px-3 text-xs normal-case tracking-normal"
-            nativeButton={false}
-            render={<Link href={`/browse?collection=${slugify(title)}`} />}
-            size="sm"
-            variant="ghost"
-          >
-            View all
-          </Button>
-        </div>
+    <section className="group/row" aria-label={title}>
+      <div className="mx-auto flex max-w-[1600px] items-baseline justify-between px-4">
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        <Link
+          className="text-sm text-muted-foreground transition-colors hover:text-brand"
+          href={`/browse?collection=${slugify(title)}`}
+        >
+          See all
+        </Link>
       </div>
 
-      <div
-        ref={rowRef}
-        className="-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
+      <div className="relative mt-3">
+        <button
+          aria-label={`Scroll ${title} left`}
+          className="absolute inset-y-0 left-0 z-10 hidden w-12 items-center justify-center bg-gradient-to-r from-background to-transparent opacity-0 transition-opacity group-hover/row:opacity-100 lg:flex"
+          onClick={() => scrollRow(-1)}
+          type="button"
+        >
+          <ChevronLeft aria-hidden="true" className="size-8" />
+        </button>
+        <button
+          aria-label={`Scroll ${title} right`}
+          className="absolute inset-y-0 right-0 z-10 hidden w-12 items-center justify-center bg-gradient-to-l from-background to-transparent opacity-0 transition-opacity group-hover/row:opacity-100 lg:flex"
+          onClick={() => scrollRow(1)}
+          type="button"
+        >
+          <ChevronRight aria-hidden="true" className="size-8" />
+        </button>
+
+        <div
+          ref={rowRef}
+          className="flex snap-x gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:gap-3 [&::-webkit-scrollbar]:hidden"
+        >
         {movies.map((movie) => (
           <Link
-            className="group min-w-[150px] flex-[0_0_150px] snap-start rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-w-[180px] sm:flex-[0_0_180px] lg:min-w-[200px] lg:flex-[0_0_200px]"
-            href={`/title/${slugify(movie.title)}`}
+            className="group/card relative aspect-[2/3] w-[130px] shrink-0 snap-start overflow-hidden rounded-md bg-zinc-900 outline-none transition-transform duration-300 hover:z-[5] hover:scale-105 focus-visible:ring-2 focus-visible:ring-brand sm:w-[160px] lg:w-[190px]"
+            href={`/title/${movie.slug ?? slugify(movie.title)}`}
             key={movie.title}
           >
-            <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-zinc-900">
-              <Image
-                alt={`${movie.title} poster`}
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-                fill
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                src={movie.image}
-              />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                <span className="flex size-11 items-center justify-center rounded-full bg-brand text-black">
-                  <Play aria-hidden="true" className="size-5 fill-current" />
-                </span>
-              </div>
-            </div>
-            <h3 className="mt-2 truncate text-sm font-medium">{movie.title}</h3>
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>{movie.year} · {movie.genre}</span>
-              <span className="flex items-center gap-1 text-brand">
-                <Star aria-hidden="true" className="size-3 fill-current" />
-                {movie.rating}
+            <Image
+              alt={`${movie.title} poster`}
+              className="object-cover"
+              fill
+              sizes="(max-width: 640px) 130px, (max-width: 1024px) 160px, 190px"
+              src={movie.image}
+            />
+            <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/40 to-transparent p-3 opacity-0 transition-opacity group-hover/card:opacity-100 group-focus-visible/card:opacity-100">
+              <span className="mb-2 flex size-9 items-center justify-center rounded-full bg-brand text-black">
+                <Play aria-hidden="true" className="size-4 fill-current" />
               </span>
+              <p className="line-clamp-2 text-sm font-semibold text-white">{movie.title}</p>
+              <p className="mt-0.5 flex items-center gap-2 text-xs text-white/70">
+                <span className="flex items-center gap-1 text-brand">
+                  <Star aria-hidden="true" className="size-3 fill-current" />
+                  {movie.rating}
+                </span>
+                {movie.year}
+              </p>
             </div>
           </Link>
         ))}
+        </div>
       </div>
     </section>
   )

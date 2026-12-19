@@ -53,7 +53,7 @@ export function FranchiseRow({ franchises }: FranchiseRowProps) {
       <section className="border-t border-border pt-6" aria-label="Franchise watch orders">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
               Complete the story
             </p>
             <h2 className="mt-1 text-lg font-semibold">Franchises</h2>

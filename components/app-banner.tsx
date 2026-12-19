@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 
 export function AppBanner() {
   return (
-    <section className="relative overflow-hidden rounded-2xl bg-zinc-950 px-6 py-8 text-white sm:px-9">
+    <section className="relative overflow-hidden rounded-2xl border border-border bg-card px-6 py-8 text-foreground sm:px-9">
       <div className="absolute -right-16 -top-20 size-56 rounded-full bg-amber-400/20 blur-3xl" />
       <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
