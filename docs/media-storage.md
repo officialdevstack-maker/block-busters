@@ -17,11 +17,12 @@ The Block Busters app key is server-only and can read/write/delete objects in
 both buckets. The worker key can read/delete from the private bucket and
 write to the public bucket. Admin 2 holds no B2 keys.
 
-Configure bucket CORS explicitly. The private bucket must allow the Admin 2
-origins and `http://localhost:3000`, methods `PUT`, `GET`, and `HEAD`, headers
-`*`, and expose `ETag` for multipart uploads. The public bucket must allow the
-Block Busters and Admin 2 origins plus localhost, methods `GET`, `HEAD`, and
-`PUT`, headers `*`. Restrict origins before launch.
+Configure bucket CORS explicitly using the S3 operation names `s3_put`,
+`s3_get`, and `s3_head` (not native `b2_*` operation names). The private bucket
+must allow the Admin 2 origins and `http://localhost:3000`, headers `*`, and
+expose `ETag` for multipart uploads. The public bucket must allow the Block
+Busters and Admin 2 origins plus localhost, headers `*`; `s3_get` is needed
+for HLS playback. Restrict origins before launch.
 
 ## Schema and seed data
 
@@ -81,7 +82,7 @@ Worker environment:
 ```env
 DATABASE_URL=postgresql://bb_worker:...@host/blockbusters
 B2_ENDPOINT=https://s3.<region>.backblazeb2.com
-B2_REGION=<region>
+B2_REGION=<optional-fallback-region>
 B2_KEY_ID=<worker-key-id>
 B2_APP_KEY=<worker-key>
 B2_PRIVATE_BUCKET=bb-private
@@ -99,3 +100,8 @@ The worker keeps source files by default for possible re-encoding. HLS
 playlists use a short cache lifetime; segments are immutable. If a video
 becomes ready but cache revalidation fails, it remains ready and the worker
 logs the refresh failure.
+
+The app and worker derive the signing region from a standard Backblaze S3
+endpoint. Set `B2_REGION` only as a fallback for a non-standard endpoint; if
+neither the endpoint nor the fallback provides a region, the AWS SDK uses
+`auto`.

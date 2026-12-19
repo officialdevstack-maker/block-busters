@@ -14,12 +14,14 @@ import { join, relative, sep } from "node:path"
 import { promisify } from "node:util"
 import { Readable } from "node:stream"
 import { pipeline } from "node:stream/promises"
+import { backblazeRegionFromEndpoint } from "../lib/storage-region"
 
 const execFile = promisify(execFileCallback)
 const pool = new Pool({ connectionString: requiredEnv("DATABASE_URL"), max: 2 })
+const endpoint = requiredEnv("B2_ENDPOINT")
 const client = new S3Client({
-  region: requiredEnv("B2_REGION"),
-  endpoint: requiredEnv("B2_ENDPOINT"),
+  region: (backblazeRegionFromEndpoint(endpoint) ?? process.env.B2_REGION?.trim()) || "auto",
+  endpoint,
   credentials: {
     accessKeyId: requiredEnv("B2_KEY_ID"),
     secretAccessKey: requiredEnv("B2_APP_KEY"),

@@ -12,6 +12,7 @@ import {
   UploadPartCommand,
 } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
+import { backblazeRegionFromEndpoint } from "@/lib/storage-region"
 
 let client: S3Client | undefined
 
@@ -25,9 +26,10 @@ function requiredEnv(name: string) {
 
 function getB2Client() {
   if (!client) {
+    const endpoint = requiredEnv("B2_ENDPOINT")
     client = new S3Client({
-      region: requiredEnv("B2_REGION"),
-      endpoint: requiredEnv("B2_ENDPOINT"),
+      region: (backblazeRegionFromEndpoint(endpoint) ?? process.env.B2_REGION?.trim()) || "auto",
+      endpoint,
       credentials: {
         accessKeyId: requiredEnv("B2_KEY_ID"),
         secretAccessKey: requiredEnv("B2_APP_KEY"),
