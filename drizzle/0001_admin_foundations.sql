@@ -1,4 +1,4 @@
-ALTER TYPE video_status ADD VALUE IF NOT EXISTS 'uploading';
+ALTER TYPE video_status ADD VALUE IF NOT EXISTS 'uploading' BEFORE 'uploaded';
 --> statement-breakpoint
 ALTER TABLE titles
   ADD COLUMN IF NOT EXISTS published boolean NOT NULL DEFAULT true,
@@ -32,5 +32,6 @@ CREATE TABLE IF NOT EXISTS admin_api_rate_limits (
   admin_subject text NOT NULL,
   window_start timestamptz NOT NULL,
   request_count integer NOT NULL DEFAULT 0,
-  PRIMARY KEY (admin_subject, window_start)
+  CONSTRAINT admin_api_rate_limits_admin_subject_window_start_pk
+    PRIMARY KEY (admin_subject, window_start)
 );
